@@ -89,9 +89,7 @@ class SiegwartController(Node):
                                                self.control_loop
                                                )
 
-        print("BEFORE SERVICE CREATION")
         self.goal_service = self.create_service(srv_type=SetGoal, srv_name="set_goal", callback=self.set_goal_callback)
-        print("AFTER SERVICE CREATION")
 
     def set_goal_callback(self, request, response):
         self.x_goal = request.x_goal
