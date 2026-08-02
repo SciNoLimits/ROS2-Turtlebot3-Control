@@ -14,6 +14,8 @@ from rclpy.node import Node
 
 from tf_transformations import euler_from_quaternion
 
+from tb3_interfaces.srv import SetGoal # type: ignore
+
 
 class SiegwartController(Node):
     """ROS 2 controller node for TurtleBot3 using the Siegwart feedback law."""
@@ -86,6 +88,27 @@ class SiegwartController(Node):
         self.control_timer = self.create_timer(0.1,   # 10 Hz
                                                self.control_loop
                                                )
+
+        print("BEFORE SERVICE CREATION")
+        self.goal_service = self.create_service(srv_type=SetGoal, srv_name="set_goal", callback=self.set_goal_callback)
+        print("AFTER SERVICE CREATION")
+
+    def set_goal_callback(self, request, response):
+        self.x_goal = request.x_goal
+        self.y_goal = request.y_goal
+        self.theta_goal = request.theta_goal
+
+        self.get_logger().info(
+            f"New goal received: ({self.x_goal:.3f}, {self.y_goal:.3f}), theta={self.theta_goal:.3f}"
+            )
+
+        # Restart control loop if it stopped after reaching the previous goal
+        if self.control_timer.is_canceled():
+            self.control_timer.reset()
+
+        response.success = True
+        response.message = f"Goal set to ({self.x_goal}, {self.y_goal}, {self.theta_goal})"
+        return response
         
 
     def odom_callback(self, msg: Odometry):
