@@ -30,7 +30,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'wait_for_odom = kinematic_control_turtle_bot_3.wait_for_odom:main',
+            'wait_for_odom = tb3_controller.wait_for_odom:main',
             'tb3_siegwart_controller = tb3_controller.tb3_siegwart_controller:main',
         ],
     },
